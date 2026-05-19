@@ -1,6 +1,6 @@
-# [Project name]
+# FarmTrack
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A premium dark-theme farm management mobile app built with Expo (React Native), targeting Android and iOS.
 
 ## Run & Operate
 
@@ -14,7 +14,10 @@ _Replace the heading above with the project's name, and this line with one sente
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
+- Mobile: Expo (React Native) with Expo Router v6
+- State: React Context + AsyncStorage (demo/local mode)
+- Icons: @expo/vector-icons (Ionicons + Feather)
+- API: Express 5 (api-server artifact)
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
@@ -22,15 +25,37 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/mobile/` — Expo React Native app (FarmTrack)
+  - `app/_layout.tsx` — Root layout with providers (Auth, QueryClient, SafeArea, etc.)
+  - `app/(tabs)/` — Tab screens: Dashboard, Crops, Customers, Sales, More
+  - `app/login.tsx` — Login / Register screen
+  - `app/completed-crops.tsx`, `app/inventory.tsx`, `app/expenses.tsx` — Stack screens
+  - `contexts/AuthContext.tsx` — Auth state with AsyncStorage persistence
+  - `services/dataService.ts` — All CRUD operations via AsyncStorage + seed data
+  - `constants/colors.ts` — FarmTrack dark theme palette
+  - `hooks/useColors.ts` — Theme hook
+  - `types/index.ts` — Shared TypeScript types
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Demo mode only: any valid email + 6-char password creates a local user — no backend required.
+- Seed data auto-populates on first login (crops, customers, sales, expenses, inventory).
+- Dark theme forced always: both `light` and `dark` color scheme keys return FarmTrack palette.
+- NativeTabs (liquid glass) removed — uses classic Tabs with BlurView for iOS, solid for Android/web.
+- Import path alias `@/` maps to the `artifacts/mobile/` root directory.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+FarmTrack is a farm management app with:
+- **Login/Register** — demo mode, AsyncStorage persistence
+- **Dashboard** — summary stats (revenue, crops, customers, top crops)
+- **Crops** — manage active crop records with status tracking
+- **Customers** — customer directory with contact info
+- **Sales** — sales ledger with crop/customer linkage
+- **More** — navigation hub to Completed Crops, Inventory, Expenses + Logout
+- **Completed Crops** — archive of harvested crops
+- **Inventory** — track supplies and stock levels
+- **Expenses** — expense log by category
 
 ## User preferences
 
@@ -38,7 +63,8 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Do NOT import from `expo-router/unstable-native-tabs` — this module is not available in expo-router 6.0.x installed in this project. Use classic `Tabs` from `expo-router` instead.
+- Metro takes ~30s to start the web preview on first launch — the workflow health check needs sufficient timeout.
 
 ## Pointers
 

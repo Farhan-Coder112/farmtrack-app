@@ -1,0 +1,182 @@
+Create a premium modern dark-theme Farm Management mobile APK application using Flutter with Firebase backend integration. The app must be designed specifically for Android mobile devices with responsive mobile layouts and smooth Flutter animations. The UI should closely match the provided FarmTrack reference design with a professional mobile dashboard appearance.
+
+APP NAME:
+FarmTrack
+
+PLATFORM:
+
+Android Mobile APK App
+Flutter Mobile Application
+Responsive for all Android screen sizes
+
+BACKEND:
+
+Firebase Authentication
+Cloud Firestore
+Firebase Storage
+
+THEME:
+
+Premium dark theme
+Background: #070B1A
+Cards: #111827
+Sidebar/Drawer: #0D1323
+Accent color: Neon Green / Emerald
+Smooth rounded corners
+Soft shadows
+Modern typography
+Mobile-first UI/UX
+
+LOGIN SCREEN:
+
+Beautiful centered login UI
+FarmTrack logo with agriculture icon
+Email field
+Password field
+Login button
+Forgot Password
+Sign Up option
+Firebase Authentication integration
+Loading animation during login
+
+SIDEBAR / DRAWER MENU:
+
+Dashboard
+Crops
+Completed Crops
+Inventory
+Expenses
+Customers
+Sales
+
+BOTTOM NAVIGATION BAR:
+
+Dashboard
+Crops
+Customers
+Sales
+More
+
+DASHBOARD SCREEN:
+
+Farm Overview header
+Current date
+Animated statistic cards:
+Growing Crops
+Completed Crops
+Inventory Items
+Monthly Expenses
+Customers
+Total Sales
+Recent Expenses panel
+Upcoming Tasks panel
+Low Stock Alerts panel
+Monthly Sales Overview
+Responsive mobile card layout
+
+CROPS SCREEN:
+
+Search bar
+Add Crop floating button
+Crop cards containing:
+Crop image
+Crop name
+Planted date
+Area
+Status badge
+Firestore CRUD operations
+Pull-to-refresh
+
+COMPLETED CROPS SCREEN:
+
+Harvested crop cards
+Harvest date
+Profit generated
+Quantity harvested
+Completed badge
+
+INVENTORY SCREEN:
+
+Inventory cards
+Quantity
+Stock status
+Low stock alerts
+Category filters
+Add inventory item button
+
+EXPENSES SCREEN:
+
+Expense list cards
+Amount
+Category
+Date
+Monthly analytics chart
+Add expense functionality
+
+CUSTOMERS SCREEN:
+
+Customer profile cards
+Name
+Phone number
+Purchase history
+Total spending
+Customer search functionality
+
+SALES SCREEN:
+
+Sales transaction cards
+Customer name
+Crop sold
+Amount
+Date
+Monthly sales statistics
+
+FIREBASE DATABASE COLLECTIONS:
+
+users
+crops
+completed_crops
+inventory
+expenses
+customers
+sales
+
+FIREBASE FEATURES:
+
+Firebase Auth login/signup
+Firestore realtime sync
+Firebase Storage image upload
+Secure Firestore rules
+CRUD operations
+Real-time updates
+
+EXTRA FEATURES:
+
+Loading indicators
+Snackbar success/error alerts
+Form validation
+Search & filter
+Smooth page transitions
+Empty state screens
+Floating Action Buttons
+Clean architecture
+Reusable widgets
+Modular Flutter structure
+
+FOLDER STRUCTURE:
+
+lib/screens
+lib/widgets
+lib/services
+lib/models
+lib/firebase
+lib/utils
+
+OUTPUT REQUIREMENTS:
+
+Complete Flutter Android app
+Firebase integrated
+Production-quality UI
+APK build ready
+Mobile optimized
+Same UI style as the provided FarmTrack design reference.
