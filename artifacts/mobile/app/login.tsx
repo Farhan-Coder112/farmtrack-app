@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/contexts/AuthContext';
 import { useColors } from '@/hooks/useColors';
@@ -37,6 +38,7 @@ export default function LoginScreen() {
       } else {
         await register(name, email, password, farmName || 'My Farm');
       }
+      router.replace('/(tabs)');
     } catch (e: any) {
       Alert.alert('Error', e.message ?? 'Something went wrong');
     } finally {
