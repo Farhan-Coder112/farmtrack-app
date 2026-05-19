@@ -170,9 +170,9 @@ export default function LoginScreen() {
           </View>
 
           <View style={styles.demoNote}>
-            <Feather name="info" size={12} color={colors.mutedForeground} />
+            <Feather name="cloud" size={12} color={colors.mutedForeground} />
             <Text style={[styles.demoText, { color: colors.mutedForeground }]}>
-              Demo mode: any valid email + 6-char password
+              Powered by Firebase — your data syncs across devices
             </Text>
           </View>
         </ScrollView>

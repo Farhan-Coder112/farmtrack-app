@@ -1,9 +1,15 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile,
+  type User as FirebaseUser,
+} from 'firebase/auth';
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import type { User } from '@/types';
+import { auth } from '@/services/firebase';
 import { seedInitialData } from '@/services/dataService';
-
-const USER_KEY = 'farmtrack_auth_user';
+import type { User } from '@/types';
 
 interface AuthContextType {
   user: User | null;
@@ -15,47 +21,44 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
+function toUser(fb: FirebaseUser): User {
+  return {
+    id: fb.uid,
+    name: fb.displayName ?? fb.email?.split('@')[0] ?? 'Farmer',
+    email: fb.email ?? '',
+    farmName: 'My Farm',
+  };
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    (async () => {
-      try {
-        const raw = await AsyncStorage.getItem(USER_KEY);
-        if (raw) setUser(JSON.parse(raw));
-      } catch {}
+    let mounted = true;
+    const unsub = onAuthStateChanged(auth, fb => {
+      if (!mounted) return;
+      setUser(fb ? toUser(fb) : null);
       setIsLoading(false);
-    })();
+    });
+    return () => {
+      mounted = false;
+      unsub();
+    };
   }, []);
 
   async function login(email: string, password: string): Promise<void> {
-    if (!email.includes('@')) throw new Error('Invalid email address');
-    if (password.length < 6) throw new Error('Password must be at least 6 characters');
-    const newUser: User = {
-      id: Date.now().toString(),
-      name: email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
-      email,
-      farmName: 'My Farm',
-    };
-    await AsyncStorage.setItem(USER_KEY, JSON.stringify(newUser));
-    await seedInitialData();
-    setUser(newUser);
+    await signInWithEmailAndPassword(auth, email, password);
   }
 
   async function register(name: string, email: string, password: string, farmName: string): Promise<void> {
-    if (!email.includes('@')) throw new Error('Invalid email address');
-    if (password.length < 6) throw new Error('Password must be at least 6 characters');
-    if (!name.trim()) throw new Error('Name is required');
-    const newUser: User = { id: Date.now().toString(), name, email, farmName };
-    await AsyncStorage.setItem(USER_KEY, JSON.stringify(newUser));
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(cred.user, { displayName: name || farmName });
     await seedInitialData();
-    setUser(newUser);
   }
 
   async function logout(): Promise<void> {
-    await AsyncStorage.removeItem(USER_KEY);
-    setUser(null);
+    await signOut(auth);
   }
 
   return (

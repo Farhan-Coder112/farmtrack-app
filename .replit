@@ -30,3 +30,13 @@ externalPort = 80
 [[ports]]
 localPort = 18115
 externalPort = 3000
+
+[userenv]
+
+[userenv.shared]
+EXPO_PUBLIC_FIREBASE_API_KEY = "AIzaSyBfaRihM-QQoXiYDSG_1SjJhr11hf3gIbE"
+EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN = "farm-management-2c70b.firebaseapp.com"
+EXPO_PUBLIC_FIREBASE_PROJECT_ID = "farm-management-2c70b"
+EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET = "farm-management-2c70b.firebasestorage.app"
+EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID = "1082312802176"
+EXPO_PUBLIC_FIREBASE_APP_ID = "1:1082312802176:web:1cec2cb73dd7c1358e0b65"
