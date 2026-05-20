@@ -6,6 +6,7 @@ import type { Crop } from '@/types';
 
 interface CropCardProps {
   crop: Crop;
+  onEdit?: (crop: Crop) => void;
   onDelete?: (id: string) => void;
 }
 
@@ -25,7 +26,7 @@ function daysFrom(iso: string): string {
   return `${diff}d ago`;
 }
 
-export function CropCard({ crop, onDelete }: CropCardProps) {
+export function CropCard({ crop, onEdit, onDelete }: CropCardProps) {
   const colors = useColors();
   const statusColor = STATUS_COLORS[crop.status] ?? colors.primary;
 
@@ -68,11 +69,18 @@ export function CropCard({ crop, onDelete }: CropCardProps) {
           <Text style={[styles.notes, { color: colors.mutedForeground }]} numberOfLines={1}>{crop.notes}</Text>
         ) : null}
       </View>
-      {onDelete ? (
-        <TouchableOpacity onPress={() => onDelete(crop.id)} style={styles.deleteBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Feather name="trash-2" size={16} color={colors.destructive} />
-        </TouchableOpacity>
-      ) : null}
+      <View style={styles.actions}>
+        {onEdit ? (
+          <TouchableOpacity onPress={() => onEdit(crop)} style={styles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+            <Feather name="edit-2" size={15} color={colors.primary} />
+          </TouchableOpacity>
+        ) : null}
+        {onDelete ? (
+          <TouchableOpacity onPress={() => onDelete(crop.id)} style={styles.actionBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+            <Feather name="trash-2" size={15} color={colors.destructive} />
+          </TouchableOpacity>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -138,8 +146,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontStyle: 'italic',
   },
-  deleteBtn: {
-    padding: 4,
+  actions: {
+    flexDirection: 'column',
+    gap: 8,
     marginTop: 2,
+  },
+  actionBtn: {
+    padding: 4,
   },
 });

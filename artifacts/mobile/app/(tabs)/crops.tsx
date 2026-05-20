@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CropCard } from '@/components/CropCard';
 import { EmptyState } from '@/components/EmptyState';
 import { useColors } from '@/hooks/useColors';
-import { addCrop, deleteCrop, getCrops } from '@/services/dataService';
+import { addCrop, deleteCrop, getCrops, updateCrop } from '@/services/dataService';
 import type { Crop } from '@/types';
 
 const STATUSES: Crop['status'][] = ['Planted', 'Growing', 'Harvest', 'Completed'];
@@ -45,6 +45,7 @@ export default function CropsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
 
+  const [editingCrop, setEditingCrop] = useState<Crop | null>(null);
   const [newName, setNewName] = useState('');
   const [newVariety, setNewVariety] = useState('');
   const [newExpectedDate, setNewExpectedDate] = useState('');
@@ -84,24 +85,40 @@ export default function CropsScreen() {
   }
 
   function resetForm() {
+    setEditingCrop(null);
     setNewName(''); setNewVariety(''); setNewExpectedDate('');
-    setNewQty(''); setNewUnit('kg'); setNewStatus('Growing'); setNewNotes('');
+    setNewQty(''); setNewUnit('kg'); setNewStatus('Planted'); setNewNotes('');
   }
 
-  async function handleAdd() {
+  function handleEdit(crop: Crop) {
+    setEditingCrop(crop);
+    setNewName(crop.name);
+    setNewVariety(crop.variety ?? '');
+    setNewExpectedDate(crop.expectedHarvestDate ? crop.expectedHarvestDate.slice(0, 10) : '');
+    setNewQty(crop.quantityPlanted ?? '');
+    setNewUnit(crop.unit ?? 'kg');
+    setNewStatus(crop.status);
+    setNewNotes(crop.notes ?? '');
+    setModalVisible(true);
+  }
+
+  async function handleSave() {
     if (!newName.trim()) { Alert.alert('Error', 'Crop name is required'); return; }
     setSaving(true);
-    await addCrop({
+    const data = {
       name: newName.trim(),
       variety: newVariety.trim() || undefined,
-      plantedDate: new Date().toISOString(),
       expectedHarvestDate: newExpectedDate ? new Date(newExpectedDate).toISOString() : undefined,
       quantityPlanted: newQty.trim() || undefined,
       unit: newUnit,
-      area: '',
       status: newStatus,
       notes: newNotes.trim() || undefined,
-    });
+    };
+    if (editingCrop) {
+      await updateCrop(editingCrop.id, data);
+    } else {
+      await addCrop({ ...data, plantedDate: new Date().toISOString(), area: '' });
+    }
     setSaving(false);
     setModalVisible(false);
     resetForm();
@@ -135,7 +152,7 @@ export default function CropsScreen() {
       <FlatList
         data={filtered}
         keyExtractor={item => item.id}
-        renderItem={({ item }) => <CropCard crop={item} onDelete={handleDelete} />}
+        renderItem={({ item }) => <CropCard crop={item} onEdit={handleEdit} onDelete={handleDelete} />}
         contentContainerStyle={[styles.list, { paddingBottom: isWeb ? 34 : insets.bottom + 90 }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         ListEmptyComponent={
@@ -157,12 +174,12 @@ export default function CropsScreen() {
         <Feather name="plus" size={24} color="#fff" />
       </TouchableOpacity>
 
-      {/* Add Modal */}
+      {/* Add / Edit Modal */}
       <Modal visible={modalVisible} transparent animationType="slide" onRequestClose={() => { setModalVisible(false); resetForm(); }}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalCard, { backgroundColor: colors.card, borderRadius: colors.radius + 4 }]}>
             <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: colors.text }]}>Add Crop</Text>
+              <Text style={[styles.modalTitle, { color: colors.text }]}>{editingCrop ? 'Edit Crop' : 'Add Crop'}</Text>
               <TouchableOpacity onPress={() => { setModalVisible(false); resetForm(); }}>
                 <Feather name="x" size={22} color={colors.mutedForeground} />
               </TouchableOpacity>
@@ -292,10 +309,10 @@ export default function CropsScreen() {
 
             <TouchableOpacity
               style={[styles.modalBtn, { backgroundColor: colors.primary, opacity: saving ? 0.7 : 1 }]}
-              onPress={handleAdd}
+              onPress={handleSave}
               disabled={saving}
             >
-              <Text style={styles.modalBtnText}>{saving ? 'Saving...' : 'Add Crop'}</Text>
+              <Text style={styles.modalBtnText}>{saving ? 'Saving...' : editingCrop ? 'Save Changes' : 'Add Crop'}</Text>
             </TouchableOpacity>
           </View>
         </View>
