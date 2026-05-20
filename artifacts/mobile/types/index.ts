@@ -14,7 +14,7 @@ export interface Crop {
   quantityPlanted?: string;
   unit?: string;
   area: string;
-  status: 'Active' | 'Growing' | 'Harvest' | 'Completed';
+  status: 'Planted' | 'Growing' | 'Harvest' | 'Completed';
   notes?: string;
 }
 

@@ -10,7 +10,7 @@ interface CropCardProps {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  Active: '#F59E0B',
+  Planted: '#F59E0B',
   Growing: '#10B981',
   Harvest: '#3B82F6',
   Completed: '#8B5CF6',

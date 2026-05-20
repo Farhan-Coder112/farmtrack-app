@@ -20,10 +20,10 @@ import { useColors } from '@/hooks/useColors';
 import { addCrop, deleteCrop, getCrops } from '@/services/dataService';
 import type { Crop } from '@/types';
 
-const STATUSES: Crop['status'][] = ['Active', 'Growing', 'Harvest', 'Completed'];
+const STATUSES: Crop['status'][] = ['Planted', 'Growing', 'Harvest', 'Completed'];
 
 const STATUS_COLORS: Record<string, string> = {
-  Active: '#F59E0B',
+  Planted: '#F59E0B',
   Growing: '#10B981',
   Harvest: '#3B82F6',
   Completed: '#8B5CF6',
@@ -50,7 +50,7 @@ export default function CropsScreen() {
   const [newExpectedDate, setNewExpectedDate] = useState('');
   const [newQty, setNewQty] = useState('');
   const [newUnit, setNewUnit] = useState('kg');
-  const [newStatus, setNewStatus] = useState<Crop['status']>('Growing');
+  const [newStatus, setNewStatus] = useState<Crop['status']>('Planted');
   const [newNotes, setNewNotes] = useState('');
   const [saving, setSaving] = useState(false);
 

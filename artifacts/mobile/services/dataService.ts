@@ -49,7 +49,7 @@ export async function seedInitialData(): Promise<void> {
 
   const crops: Omit<Crop, 'id'>[] = [
     { name: 'Rice', plantedDate: daysAgo(60), area: '2.5 acres', status: 'Growing' },
-    { name: 'Corn', plantedDate: daysAgo(35), area: '1.8 acres', status: 'Active' },
+    { name: 'Corn', plantedDate: daysAgo(35), area: '1.8 acres', status: 'Planted' },
     { name: 'Wheat', plantedDate: daysAgo(90), area: '3.2 acres', status: 'Harvest' },
     { name: 'Tomatoes', plantedDate: daysAgo(120), area: '0.5 acres', status: 'Completed' },
     { name: 'Peppers', plantedDate: daysAgo(80), area: '0.3 acres', status: 'Growing' },
