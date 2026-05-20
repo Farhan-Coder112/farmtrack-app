@@ -111,7 +111,7 @@ export default function SalesScreen() {
       />
 
       <TouchableOpacity
-        style={[styles.fab, { backgroundColor: colors.primary, bottom: isWeb ? 50 : insets.bottom + 90 }]}
+        style={[styles.fab, { backgroundColor: colors.primary, bottom: isWeb ? 100 : insets.bottom + 90 }]}
         onPress={() => setModalVisible(true)}
         activeOpacity={0.85}
       >

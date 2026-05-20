@@ -106,7 +106,7 @@ export default function ExpensesScreen() {
       />
 
       <TouchableOpacity
-        style={[styles.fab, { backgroundColor: colors.primary, bottom: isWeb ? 50 : insets.bottom + 24 }]}
+        style={[styles.fab, { backgroundColor: colors.primary, bottom: isWeb ? 100 : insets.bottom + 60 }]}
         onPress={() => setModalVisible(true)}
         activeOpacity={0.85}
       >
