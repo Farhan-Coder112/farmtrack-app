@@ -113,7 +113,7 @@ export async function addCrop(crop: Omit<Crop, 'id'>): Promise<Crop> {
 }
 
 export async function updateCrop(id: string, updates: Partial<Crop>): Promise<void> {
-  await updateDoc(docRef('crops', id), updates);
+  await updateDoc(docRef('crops', id), clean(updates));
 }
 
 export async function deleteCrop(id: string): Promise<void> {
