@@ -25,9 +25,16 @@ export default function CompletedCropsScreen() {
 
   const [items, setItems] = useState<CompletedCrop[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    setItems(await getCompletedCrops());
+    try {
+      const data = await getCompletedCrops();
+      setItems(data);
+      setError(null);
+    } catch (e: any) {
+      setError(e?.message ?? 'Failed to load completed crops');
+    }
   }, []);
 
   useEffect(() => { load(); }, [load]);
@@ -42,6 +49,12 @@ export default function CompletedCropsScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
+      {error ? (
+        <View style={[styles.errorBar, { backgroundColor: '#EF444420', borderColor: '#EF4444' }]}>
+          <Feather name="alert-circle" size={14} color="#EF4444" />
+          <Text style={[styles.errorText, { color: '#EF4444' }]}>{error}</Text>
+        </View>
+      ) : null}
       {items.length > 0 && (
         <View style={[styles.summaryBar, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
           <Text style={[styles.summaryText, { color: colors.textSecondary }]}>
@@ -97,6 +110,8 @@ export default function CompletedCropsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  errorBar: { flexDirection: 'row', alignItems: 'center', gap: 8, margin: 12, padding: 12, borderWidth: 1, borderRadius: 10 },
+  errorText: { fontSize: 13, flex: 1 },
   summaryBar: { paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1 },
   summaryText: { fontSize: 13 },
   list: { paddingHorizontal: 16, paddingTop: 12 },
