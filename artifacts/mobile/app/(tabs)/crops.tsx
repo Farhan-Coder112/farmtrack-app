@@ -5,6 +5,7 @@ import {
   Modal,
   Platform,
   RefreshControl,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -19,7 +20,20 @@ import { useColors } from '@/hooks/useColors';
 import { addCrop, deleteCrop, getCrops } from '@/services/dataService';
 import type { Crop } from '@/types';
 
-const STATUSES: Crop['status'][] = ['Growing', 'Harvested', 'Failed'];
+const STATUSES: Crop['status'][] = ['Active', 'Growing', 'Harvest', 'Completed'];
+
+const STATUS_COLORS: Record<string, string> = {
+  Active: '#F59E0B',
+  Growing: '#10B981',
+  Harvest: '#3B82F6',
+  Completed: '#8B5CF6',
+};
+
+const UNITS = ['kg', 'quintal', 'ton', 'acre', 'hectare', 'seeds', 'plants', 'bags'];
+
+function toDateInputValue(iso: string): string {
+  return iso.slice(0, 10);
+}
 
 export default function CropsScreen() {
   const colors = useColors();
@@ -32,8 +46,12 @@ export default function CropsScreen() {
   const [modalVisible, setModalVisible] = useState(false);
 
   const [newName, setNewName] = useState('');
-  const [newArea, setNewArea] = useState('');
+  const [newVariety, setNewVariety] = useState('');
+  const [newExpectedDate, setNewExpectedDate] = useState('');
+  const [newQty, setNewQty] = useState('');
+  const [newUnit, setNewUnit] = useState('kg');
   const [newStatus, setNewStatus] = useState<Crop['status']>('Growing');
+  const [newNotes, setNewNotes] = useState('');
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
@@ -65,18 +83,28 @@ export default function CropsScreen() {
     ]);
   }
 
+  function resetForm() {
+    setNewName(''); setNewVariety(''); setNewExpectedDate('');
+    setNewQty(''); setNewUnit('kg'); setNewStatus('Growing'); setNewNotes('');
+  }
+
   async function handleAdd() {
     if (!newName.trim()) { Alert.alert('Error', 'Crop name is required'); return; }
     setSaving(true);
     await addCrop({
       name: newName.trim(),
-      area: newArea.trim() || '1 acre',
-      status: newStatus,
+      variety: newVariety.trim() || undefined,
       plantedDate: new Date().toISOString(),
+      expectedHarvestDate: newExpectedDate ? new Date(newExpectedDate).toISOString() : undefined,
+      quantityPlanted: newQty.trim() || undefined,
+      unit: newUnit,
+      area: '',
+      status: newStatus,
+      notes: newNotes.trim() || undefined,
     });
     setSaving(false);
     setModalVisible(false);
-    setNewName(''); setNewArea(''); setNewStatus('Growing');
+    resetForm();
     await load();
   }
 
@@ -108,10 +136,7 @@ export default function CropsScreen() {
         data={filtered}
         keyExtractor={item => item.id}
         renderItem={({ item }) => <CropCard crop={item} onDelete={handleDelete} />}
-        contentContainerStyle={[
-          styles.list,
-          { paddingBottom: isWeb ? 34 : insets.bottom + 90 },
-        ]}
+        contentContainerStyle={[styles.list, { paddingBottom: isWeb ? 34 : insets.bottom + 90 }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         ListEmptyComponent={
           <EmptyState
@@ -133,52 +158,137 @@ export default function CropsScreen() {
       </TouchableOpacity>
 
       {/* Add Modal */}
-      <Modal visible={modalVisible} transparent animationType="slide" onRequestClose={() => setModalVisible(false)}>
+      <Modal visible={modalVisible} transparent animationType="slide" onRequestClose={() => { setModalVisible(false); resetForm(); }}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalCard, { backgroundColor: colors.card, borderRadius: colors.radius + 4 }]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: colors.text }]}>Add Crop</Text>
-              <TouchableOpacity onPress={() => setModalVisible(false)}>
+              <TouchableOpacity onPress={() => { setModalVisible(false); resetForm(); }}>
                 <Feather name="x" size={22} color={colors.mutedForeground} />
               </TouchableOpacity>
             </View>
 
-            <View style={styles.modalFields}>
-              <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Crop Name *</Text>
-              <TextInput
-                style={[styles.modalInput, { backgroundColor: colors.input, color: colors.text, borderColor: colors.border, borderRadius: colors.radius }]}
-                placeholder="e.g. Maize, Tomatoes"
-                placeholderTextColor={colors.mutedForeground}
-                value={newName}
-                onChangeText={setNewName}
-              />
+            <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 480 }}>
+              <View style={styles.modalFields}>
 
-              <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Area</Text>
-              <TextInput
-                style={[styles.modalInput, { backgroundColor: colors.input, color: colors.text, borderColor: colors.border, borderRadius: colors.radius }]}
-                placeholder="e.g. 2.5 acres"
-                placeholderTextColor={colors.mutedForeground}
-                value={newArea}
-                onChangeText={setNewArea}
-              />
+                {/* Crop Name */}
+                <View>
+                  <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Crop Name *</Text>
+                  <TextInput
+                    style={[styles.modalInput, { backgroundColor: colors.input, color: colors.text, borderColor: colors.border, borderRadius: colors.radius }]}
+                    placeholder="e.g. Rice, Wheat, Tomatoes"
+                    placeholderTextColor={colors.mutedForeground}
+                    value={newName}
+                    onChangeText={setNewName}
+                  />
+                </View>
 
-              <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Status</Text>
-              <View style={styles.statusRow}>
-                {STATUSES.map(s => (
-                  <TouchableOpacity
-                    key={s}
-                    style={[
-                      styles.statusBtn,
-                      { borderColor: colors.border, borderRadius: 8 },
-                      newStatus === s && { backgroundColor: colors.primary, borderColor: colors.primary },
-                    ]}
-                    onPress={() => setNewStatus(s)}
-                  >
-                    <Text style={[styles.statusText, { color: newStatus === s ? '#fff' : colors.textSecondary }]}>{s}</Text>
-                  </TouchableOpacity>
-                ))}
+                {/* Variety */}
+                <View>
+                  <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Variety</Text>
+                  <TextInput
+                    style={[styles.modalInput, { backgroundColor: colors.input, color: colors.text, borderColor: colors.border, borderRadius: colors.radius }]}
+                    placeholder="e.g. Basmati, Hybrid"
+                    placeholderTextColor={colors.mutedForeground}
+                    value={newVariety}
+                    onChangeText={setNewVariety}
+                  />
+                </View>
+
+                {/* Date (auto) */}
+                <View style={[styles.infoRow, { backgroundColor: colors.input, borderColor: colors.border, borderRadius: colors.radius }]}>
+                  <Feather name="calendar" size={14} color={colors.mutedForeground} />
+                  <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>Date Planted</Text>
+                  <Text style={[styles.infoValue, { color: colors.text }]}>
+                    {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  </Text>
+                  <View style={[styles.autoBadge, { backgroundColor: colors.primary + '20' }]}>
+                    <Text style={[styles.autoText, { color: colors.primary }]}>Auto</Text>
+                  </View>
+                </View>
+
+                {/* Expected Harvest Date */}
+                <View>
+                  <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Expected Harvest Date</Text>
+                  <TextInput
+                    style={[styles.modalInput, { backgroundColor: colors.input, color: colors.text, borderColor: colors.border, borderRadius: colors.radius }]}
+                    placeholder="YYYY-MM-DD"
+                    placeholderTextColor={colors.mutedForeground}
+                    value={newExpectedDate}
+                    onChangeText={setNewExpectedDate}
+                    keyboardType="numbers-and-punctuation"
+                  />
+                </View>
+
+                {/* Quantity + Unit */}
+                <View style={styles.qtyRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Quantity Planted</Text>
+                    <TextInput
+                      style={[styles.modalInput, { backgroundColor: colors.input, color: colors.text, borderColor: colors.border, borderRadius: colors.radius }]}
+                      placeholder="e.g. 50"
+                      placeholderTextColor={colors.mutedForeground}
+                      value={newQty}
+                      onChangeText={setNewQty}
+                      keyboardType="numeric"
+                    />
+                  </View>
+                  <View style={{ width: 100 }}>
+                    <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Unit</Text>
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 0 }}>
+                      <View style={styles.unitRow}>
+                        {UNITS.map(u => (
+                          <TouchableOpacity
+                            key={u}
+                            style={[styles.unitBtn, { borderColor: colors.border }, newUnit === u && { backgroundColor: colors.primary, borderColor: colors.primary }]}
+                            onPress={() => setNewUnit(u)}
+                          >
+                            <Text style={[styles.unitText, { color: newUnit === u ? '#fff' : colors.textSecondary }]}>{u}</Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    </ScrollView>
+                  </View>
+                </View>
+
+                {/* Status */}
+                <View>
+                  <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Crop Status</Text>
+                  <View style={styles.statusGrid}>
+                    {STATUSES.map(s => {
+                      const col = STATUS_COLORS[s];
+                      const active = newStatus === s;
+                      return (
+                        <TouchableOpacity
+                          key={s}
+                          style={[styles.statusBtn, { borderColor: active ? col : colors.border, backgroundColor: active ? col + '20' : 'transparent' }]}
+                          onPress={() => setNewStatus(s)}
+                        >
+                          <View style={[styles.statusDot, { backgroundColor: col }]} />
+                          <Text style={[styles.statusText, { color: active ? col : colors.textSecondary, fontWeight: active ? '700' : '500' }]}>{s}</Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </View>
+
+                {/* Notes */}
+                <View>
+                  <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Notes</Text>
+                  <TextInput
+                    style={[styles.modalInput, styles.notesInput, { backgroundColor: colors.input, color: colors.text, borderColor: colors.border, borderRadius: colors.radius }]}
+                    placeholder="Any additional notes..."
+                    placeholderTextColor={colors.mutedForeground}
+                    value={newNotes}
+                    onChangeText={setNewNotes}
+                    multiline
+                    numberOfLines={3}
+                    textAlignVertical="top"
+                  />
+                </View>
+
               </View>
-            </View>
+            </ScrollView>
 
             <TouchableOpacity
               style={[styles.modalBtn, { backgroundColor: colors.primary, opacity: saving ? 0.7 : 1 }]}
@@ -231,6 +341,7 @@ const styles = StyleSheet.create({
   modalCard: {
     padding: 24,
     gap: 16,
+    maxHeight: '90%',
   },
   modalHeader: {
     flexDirection: 'row',
@@ -238,22 +349,64 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalTitle: { fontSize: 20, fontWeight: '700' },
-  modalFields: { gap: 10 },
-  fieldLabel: { fontSize: 13, fontWeight: '500' },
+  modalFields: { gap: 14 },
+  fieldLabel: { fontSize: 13, fontWeight: '500', marginBottom: 5 },
   modalInput: {
     borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 15,
   },
-  statusRow: { flexDirection: 'row', gap: 8 },
-  statusBtn: {
-    flex: 1,
-    paddingVertical: 10,
-    alignItems: 'center',
-    borderWidth: 1,
+  notesInput: {
+    minHeight: 80,
+    paddingTop: 12,
   },
-  statusText: { fontSize: 13, fontWeight: '500' },
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  infoLabel: { fontSize: 13, flex: 1 },
+  infoValue: { fontSize: 14, fontWeight: '600' },
+  autoBadge: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 20,
+  },
+  autoText: { fontSize: 10, fontWeight: '600' },
+  qtyRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
+  unitRow: { flexDirection: 'row', gap: 6, paddingBottom: 2 },
+  unitBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderRadius: 8,
+  },
+  unitText: { fontSize: 12, fontWeight: '500' },
+  statusGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  statusBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderWidth: 1,
+    borderRadius: 10,
+    minWidth: '45%',
+  },
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  statusText: { fontSize: 13 },
   modalBtn: {
     paddingVertical: 14,
     borderRadius: 12,

@@ -8,9 +8,13 @@ export interface User {
 export interface Crop {
   id: string;
   name: string;
+  variety?: string;
   plantedDate: string;
+  expectedHarvestDate?: string;
+  quantityPlanted?: string;
+  unit?: string;
   area: string;
-  status: 'Growing' | 'Harvested' | 'Failed';
+  status: 'Active' | 'Growing' | 'Harvest' | 'Completed';
   notes?: string;
 }
 

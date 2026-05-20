@@ -10,21 +10,14 @@ interface CropCardProps {
 }
 
 const STATUS_COLORS: Record<string, string> = {
+  Active: '#F59E0B',
   Growing: '#10B981',
-  Harvested: '#3B82F6',
-  Failed: '#EF4444',
-};
-
-const CROP_ICONS: Record<string, keyof typeof Feather.glyphMap> = {
-  Rice: 'wind',
-  Corn: 'sun',
-  Wheat: 'sun',
-  Tomatoes: 'circle',
-  Peppers: 'zap',
+  Harvest: '#3B82F6',
+  Completed: '#8B5CF6',
 };
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return new Date(iso).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 function daysFrom(iso: string): string {
@@ -35,16 +28,18 @@ function daysFrom(iso: string): string {
 export function CropCard({ crop, onDelete }: CropCardProps) {
   const colors = useColors();
   const statusColor = STATUS_COLORS[crop.status] ?? colors.primary;
-  const iconName = CROP_ICONS[crop.name] ?? 'feather';
 
   return (
     <View style={[styles.card, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
       <View style={[styles.iconWrap, { backgroundColor: statusColor + '20' }]}>
-        <Feather name={iconName} size={22} color={statusColor} />
+        <Feather name="wind" size={22} color={statusColor} />
       </View>
       <View style={styles.info}>
         <View style={styles.row}>
           <Text style={[styles.name, { color: colors.text }]}>{crop.name}</Text>
+          {crop.variety ? (
+            <Text style={[styles.variety, { color: colors.mutedForeground }]}>{crop.variety}</Text>
+          ) : null}
           <View style={[styles.badge, { backgroundColor: statusColor + '25' }]}>
             <Text style={[styles.badgeText, { color: statusColor }]}>{crop.status}</Text>
           </View>
@@ -54,12 +49,24 @@ export function CropCard({ crop, onDelete }: CropCardProps) {
             <Feather name="calendar" size={11} color={colors.mutedForeground} />
             <Text style={[styles.metaText, { color: colors.textSecondary }]}>{formatDate(crop.plantedDate)}</Text>
           </View>
-          <View style={styles.metaItem}>
-            <Feather name="map" size={11} color={colors.mutedForeground} />
-            <Text style={[styles.metaText, { color: colors.textSecondary }]}>{crop.area}</Text>
-          </View>
-          <Text style={[styles.daysAgo, { color: colors.mutedForeground }]}>{daysFrom(crop.plantedDate)}</Text>
+          {crop.quantityPlanted ? (
+            <View style={styles.metaItem}>
+              <Feather name="package" size={11} color={colors.mutedForeground} />
+              <Text style={[styles.metaText, { color: colors.textSecondary }]}>
+                {crop.quantityPlanted}{crop.unit ? ` ${crop.unit}` : ''}
+              </Text>
+            </View>
+          ) : null}
+          {crop.expectedHarvestDate ? (
+            <View style={styles.metaItem}>
+              <Feather name="scissors" size={11} color={colors.mutedForeground} />
+              <Text style={[styles.metaText, { color: colors.textSecondary }]}>{formatDate(crop.expectedHarvestDate)}</Text>
+            </View>
+          ) : null}
         </View>
+        {crop.notes ? (
+          <Text style={[styles.notes, { color: colors.mutedForeground }]} numberOfLines={1}>{crop.notes}</Text>
+        ) : null}
       </View>
       {onDelete ? (
         <TouchableOpacity onPress={() => onDelete(crop.id)} style={styles.deleteBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
@@ -73,7 +80,7 @@ export function CropCard({ crop, onDelete }: CropCardProps) {
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     padding: 14,
     marginBottom: 10,
     gap: 12,
@@ -84,6 +91,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
+    marginTop: 2,
   },
   info: {
     flex: 1,
@@ -92,11 +100,16 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
+    flexWrap: 'wrap',
   },
   name: {
     fontSize: 15,
     fontWeight: '600',
+  },
+  variety: {
+    fontSize: 12,
+    fontStyle: 'italic',
   },
   badge: {
     paddingHorizontal: 8,
@@ -111,6 +124,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+    flexWrap: 'wrap',
   },
   metaItem: {
     flexDirection: 'row',
@@ -120,11 +134,12 @@ const styles = StyleSheet.create({
   metaText: {
     fontSize: 12,
   },
-  daysAgo: {
-    fontSize: 11,
-    marginLeft: 'auto',
+  notes: {
+    fontSize: 12,
+    fontStyle: 'italic',
   },
   deleteBtn: {
     padding: 4,
+    marginTop: 2,
   },
 });
