@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CropCard } from '@/components/CropCard';
 import { EmptyState } from '@/components/EmptyState';
 import { useColors } from '@/hooks/useColors';
-import { addCrop, deleteCrop, getCrops, updateCrop } from '@/services/dataService';
+import { addCompletedCrop, addCrop, deleteCrop, getCrops, updateCrop } from '@/services/dataService';
 import type { Crop } from '@/types';
 
 const STATUSES: Crop['status'][] = ['Planted', 'Growing', 'Harvest', 'Completed'];
@@ -115,9 +115,26 @@ export default function CropsScreen() {
       notes: newNotes.trim() || undefined,
     };
     if (editingCrop) {
+      const wasNotCompleted = editingCrop.status !== 'Completed';
       await updateCrop(editingCrop.id, data);
+      if (newStatus === 'Completed' && wasNotCompleted) {
+        await addCompletedCrop({
+          cropName: newName.trim(),
+          harvestDate: new Date().toISOString(),
+          quantityHarvested: newQty.trim() ? `${newQty.trim()} ${newUnit}` : 'N/A',
+          profit: 0,
+        });
+      }
     } else {
       await addCrop({ ...data, plantedDate: new Date().toISOString(), area: '' });
+      if (newStatus === 'Completed') {
+        await addCompletedCrop({
+          cropName: newName.trim(),
+          harvestDate: new Date().toISOString(),
+          quantityHarvested: newQty.trim() ? `${newQty.trim()} ${newUnit}` : 'N/A',
+          profit: 0,
+        });
+      }
     }
     setSaving(false);
     setModalVisible(false);
