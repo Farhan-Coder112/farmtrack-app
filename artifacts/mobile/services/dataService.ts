@@ -17,6 +17,12 @@ function uid(): string {
   return user.uid;
 }
 
+function clean<T extends object>(obj: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(obj).filter(([, v]) => v !== undefined)
+  ) as Partial<T>;
+}
+
 function col(name: string) {
   return collection(db, 'users', uid(), name);
 }
@@ -43,10 +49,10 @@ export async function seedInitialData(): Promise<void> {
 
   const crops: Omit<Crop, 'id'>[] = [
     { name: 'Rice', plantedDate: daysAgo(60), area: '2.5 acres', status: 'Growing' },
-    { name: 'Corn', plantedDate: daysAgo(35), area: '1.8 acres', status: 'Growing' },
-    { name: 'Wheat', plantedDate: daysAgo(90), area: '3.2 acres', status: 'Growing' },
-    { name: 'Tomatoes', plantedDate: daysAgo(120), area: '0.5 acres', status: 'Harvested' },
-    { name: 'Peppers', plantedDate: daysAgo(80), area: '0.3 acres', status: 'Failed' },
+    { name: 'Corn', plantedDate: daysAgo(35), area: '1.8 acres', status: 'Active' },
+    { name: 'Wheat', plantedDate: daysAgo(90), area: '3.2 acres', status: 'Harvest' },
+    { name: 'Tomatoes', plantedDate: daysAgo(120), area: '0.5 acres', status: 'Completed' },
+    { name: 'Peppers', plantedDate: daysAgo(80), area: '0.3 acres', status: 'Growing' },
   ];
   const completed: Omit<CompletedCrop, 'id'>[] = [
     { cropName: 'Tomatoes', harvestDate: daysAgo(5), quantityHarvested: '480 kg', profit: 1200 },
@@ -86,12 +92,12 @@ export async function seedInitialData(): Promise<void> {
   ];
 
   await Promise.all([
-    ...crops.map(c => addDoc(col('crops'), c)),
-    ...completed.map(c => addDoc(col('completed_crops'), c)),
-    ...inventory.map(i => addDoc(col('inventory'), i)),
-    ...expenses.map(e => addDoc(col('expenses'), e)),
-    ...customers.map(c => addDoc(col('customers'), c)),
-    ...sales.map(s => addDoc(col('sales'), s)),
+    ...crops.map(c => addDoc(col('crops'), clean(c))),
+    ...completed.map(c => addDoc(col('completed_crops'), clean(c))),
+    ...inventory.map(i => addDoc(col('inventory'), clean(i))),
+    ...expenses.map(e => addDoc(col('expenses'), clean(e))),
+    ...customers.map(c => addDoc(col('customers'), clean(c))),
+    ...sales.map(s => addDoc(col('sales'), clean(s))),
     setDoc(userDoc, { seeded: true }, { merge: true }),
   ]);
 }
@@ -102,7 +108,7 @@ export async function getCrops(): Promise<Crop[]> {
 }
 
 export async function addCrop(crop: Omit<Crop, 'id'>): Promise<Crop> {
-  const ref = await addDoc(col('crops'), crop);
+  const ref = await addDoc(col('crops'), clean(crop));
   return { id: ref.id, ...crop };
 }
 
@@ -120,7 +126,7 @@ export async function getCompletedCrops(): Promise<CompletedCrop[]> {
 }
 
 export async function addCompletedCrop(item: Omit<CompletedCrop, 'id'>): Promise<CompletedCrop> {
-  const ref = await addDoc(col('completed_crops'), item);
+  const ref = await addDoc(col('completed_crops'), clean(item));
   return { id: ref.id, ...item };
 }
 
@@ -130,7 +136,7 @@ export async function getInventory(): Promise<InventoryItem[]> {
 }
 
 export async function addInventoryItem(item: Omit<InventoryItem, 'id'>): Promise<InventoryItem> {
-  const ref = await addDoc(col('inventory'), item);
+  const ref = await addDoc(col('inventory'), clean(item));
   return { id: ref.id, ...item };
 }
 
@@ -148,7 +154,7 @@ export async function getExpenses(): Promise<Expense[]> {
 }
 
 export async function addExpense(item: Omit<Expense, 'id'>): Promise<Expense> {
-  const ref = await addDoc(col('expenses'), item);
+  const ref = await addDoc(col('expenses'), clean(item));
   return { id: ref.id, ...item };
 }
 
@@ -162,7 +168,7 @@ export async function getCustomers(): Promise<Customer[]> {
 }
 
 export async function addCustomer(item: Omit<Customer, 'id'>): Promise<Customer> {
-  const ref = await addDoc(col('customers'), item);
+  const ref = await addDoc(col('customers'), clean(item));
   return { id: ref.id, ...item };
 }
 
@@ -176,7 +182,7 @@ export async function getSales(): Promise<Sale[]> {
 }
 
 export async function addSale(item: Omit<Sale, 'id'>): Promise<Sale> {
-  const ref = await addDoc(col('sales'), item);
+  const ref = await addDoc(col('sales'), clean(item));
   return { id: ref.id, ...item };
 }
 
