@@ -86,11 +86,11 @@ export default function SalesScreen() {
         <Text style={[styles.title, { color: colors.text }]}>Sales</Text>
         <View style={styles.statsRow}>
           <View style={[styles.statBox, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
-            <Text style={[styles.statVal, { color: colors.primary }]}>${monthTotal.toLocaleString()}</Text>
+            <Text style={[styles.statVal, { color: colors.primary }]}>₹{monthTotal.toLocaleString('en-IN')}</Text>
             <Text style={[styles.statLbl, { color: colors.textSecondary }]}>This Month</Text>
           </View>
           <View style={[styles.statBox, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
-            <Text style={[styles.statVal, { color: colors.text }]}>${allTotal.toLocaleString()}</Text>
+            <Text style={[styles.statVal, { color: colors.text }]}>₹{allTotal.toLocaleString('en-IN')}</Text>
             <Text style={[styles.statLbl, { color: colors.textSecondary }]}>All Time</Text>
           </View>
           <View style={[styles.statBox, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
@@ -132,7 +132,7 @@ export default function SalesScreen() {
               {[
                 { label: 'Customer Name *', value: selCustomer, setter: setSelCustomer, placeholder: 'e.g. Green Valley Market', keyboard: 'default' as const },
                 { label: 'Crop Sold *', value: cropName, setter: setCropName, placeholder: 'e.g. Rice, Wheat', keyboard: 'default' as const },
-                { label: 'Amount ($) *', value: amount, setter: setAmount, placeholder: '0.00', keyboard: 'decimal-pad' as const },
+                { label: 'Amount (₹) *', value: amount, setter: setAmount, placeholder: '0.00', keyboard: 'decimal-pad' as const },
                 { label: 'Quantity', value: quantity, setter: setQuantity, placeholder: 'e.g. 200 kg', keyboard: 'default' as const },
               ].map(f => (
                 <View key={f.label}>

@@ -71,9 +71,9 @@ export default function DashboardScreen() {
     { icon: <Feather name="wind" size={18} color={colors.primary} />, value: String(stats.growingCrops), label: 'Growing Crops', color: colors.primary },
     { icon: <Feather name="check-circle" size={18} color="#3B82F6" />, value: String(stats.completedCrops), label: 'Completed Crops', color: '#3B82F6' },
     { icon: <Feather name="package" size={18} color="#8B5CF6" />, value: String(stats.inventoryItems), label: 'Inventory Items', color: '#8B5CF6' },
-    { icon: <Feather name="dollar-sign" size={18} color="#EF4444" />, value: `$${stats.monthlyExpenses}`, label: 'Monthly Expenses', color: '#EF4444' },
+    { icon: <Feather name="dollar-sign" size={18} color="#EF4444" />, value: `₹${stats.monthlyExpenses.toLocaleString('en-IN')}`, label: 'Monthly Expenses', color: '#EF4444' },
     { icon: <Feather name="users" size={18} color="#F59E0B" />, value: String(stats.customers), label: 'Customers', color: '#F59E0B' },
-    { icon: <Feather name="trending-up" size={18} color="#10B981" />, value: `$${stats.totalSales.toLocaleString()}`, label: 'Total Sales', color: '#10B981' },
+    { icon: <Feather name="trending-up" size={18} color="#10B981" />, value: `₹${stats.totalSales.toLocaleString('en-IN')}`, label: 'Total Sales', color: '#10B981' },
   ] : [];
 
   return (

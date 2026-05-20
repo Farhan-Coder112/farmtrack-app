@@ -40,7 +40,7 @@ export function ExpenseCard({ expense, onDelete }: ExpenseCardProps) {
           <Text style={[styles.date, { color: colors.mutedForeground }]}>{formatDate(expense.date)}</Text>
         </View>
       </View>
-      <Text style={[styles.amount, { color: colors.destructive }]}>-${expense.amount}</Text>
+      <Text style={[styles.amount, { color: colors.destructive }]}>-₹{expense.amount.toLocaleString('en-IN')}</Text>
       {onDelete ? (
         <TouchableOpacity onPress={() => onDelete(expense.id)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Feather name="trash-2" size={15} color={colors.mutedForeground} />

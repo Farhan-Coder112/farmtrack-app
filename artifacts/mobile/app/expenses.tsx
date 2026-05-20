@@ -81,11 +81,11 @@ export default function ExpensesScreen() {
       {expenses.length > 0 && (
         <View style={[styles.summaryRow, { borderBottomColor: colors.border }]}>
           <View style={[styles.summaryBox, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
-            <Text style={[styles.sumVal, { color: colors.destructive }]}>${monthTotal.toLocaleString()}</Text>
+            <Text style={[styles.sumVal, { color: colors.destructive }]}>₹{monthTotal.toLocaleString('en-IN')}</Text>
             <Text style={[styles.sumLbl, { color: colors.textSecondary }]}>This Month</Text>
           </View>
           <View style={[styles.summaryBox, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
-            <Text style={[styles.sumVal, { color: colors.text }]}>${allTotal.toLocaleString()}</Text>
+            <Text style={[styles.sumVal, { color: colors.text }]}>₹{allTotal.toLocaleString('en-IN')}</Text>
             <Text style={[styles.sumLbl, { color: colors.textSecondary }]}>Total</Text>
           </View>
           <View style={[styles.summaryBox, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
@@ -125,7 +125,7 @@ export default function ExpensesScreen() {
             <View style={styles.fields}>
               {[
                 { label: 'Title *', value: newTitle, setter: setNewTitle, placeholder: 'e.g. Fertilizer Purchase', keyboard: 'default' as const },
-                { label: 'Amount ($) *', value: newAmount, setter: setNewAmount, placeholder: '0.00', keyboard: 'decimal-pad' as const },
+                { label: 'Amount (₹) *', value: newAmount, setter: setNewAmount, placeholder: '0.00', keyboard: 'decimal-pad' as const },
               ].map(f => (
                 <View key={f.label}>
                   <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{f.label}</Text>

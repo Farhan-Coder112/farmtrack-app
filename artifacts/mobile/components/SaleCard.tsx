@@ -18,7 +18,7 @@ export function SaleCard({ sale }: SaleCardProps) {
   return (
     <View style={[styles.card, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
       <View style={[styles.amountBadge, { backgroundColor: colors.primary + '20' }]}>
-        <Text style={[styles.amount, { color: colors.primary }]}>${sale.amount}</Text>
+        <Text style={[styles.amount, { color: colors.primary }]}>₹{sale.amount.toLocaleString('en-IN')}</Text>
       </View>
       <View style={styles.info}>
         <Text style={[styles.customer, { color: colors.text }]}>{sale.customerName}</Text>

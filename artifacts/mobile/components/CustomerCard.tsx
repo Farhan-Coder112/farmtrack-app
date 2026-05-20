@@ -26,7 +26,7 @@ export function CustomerCard({ customer, onDelete }: CustomerCardProps) {
         </View>
         <View style={styles.stats}>
           <View style={styles.statItem}>
-            <Text style={[styles.statValue, { color: colors.primary }]}>${customer.totalSpending.toLocaleString()}</Text>
+            <Text style={[styles.statValue, { color: colors.primary }]}>₹{customer.totalSpending.toLocaleString('en-IN')}</Text>
             <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>Total Spent</Text>
           </View>
           <View style={[styles.divider, { backgroundColor: colors.border }]} />

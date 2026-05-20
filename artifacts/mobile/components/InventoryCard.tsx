@@ -34,8 +34,7 @@ export function InventoryCard({ item }: InventoryCardProps) {
           <Text style={[styles.category, { color: colors.textSecondary }]}>{item.category}</Text>
         </View>
         <View style={styles.metaItem}>
-          <Feather name="dollar-sign" size={11} color={colors.mutedForeground} />
-          <Text style={[styles.cost, { color: colors.textSecondary }]}>${item.cost}/{item.unit}</Text>
+          <Text style={[styles.cost, { color: colors.textSecondary }]}>₹{item.cost}/{item.unit}</Text>
         </View>
       </View>
       <View style={[styles.progressBg, { backgroundColor: colors.muted }]}>

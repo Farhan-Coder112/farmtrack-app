@@ -71,7 +71,7 @@ export default function CompletedCropsScreen() {
       {items.length > 0 && (
         <View style={[styles.summaryBar, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
           <Text style={[styles.summaryText, { color: colors.textSecondary }]}>
-            {items.length} harvests · Total profit: <Text style={{ color: colors.primary, fontWeight: '700' }}>${totalProfit.toLocaleString()}</Text>
+            {items.length} harvests · Total profit: <Text style={{ color: colors.primary, fontWeight: '700' }}>₹{totalProfit.toLocaleString('en-IN')}</Text>
           </Text>
         </View>
       )}
@@ -97,7 +97,7 @@ export default function CompletedCropsScreen() {
                 <Feather name="package" size={11} color={colors.mutedForeground} />
                 <Text style={[styles.metaText, { color: colors.textSecondary }]}>{item.quantityHarvested}</Text>
               </View>
-              <Text style={[styles.profit, { color: colors.primary }]}>+${item.profit.toLocaleString()} profit</Text>
+              <Text style={[styles.profit, { color: colors.primary }]}>+₹{item.profit.toLocaleString('en-IN')} profit</Text>
             </View>
           </View>
         )}
@@ -128,7 +128,7 @@ export default function CompletedCropsScreen() {
               {[
                 { label: 'Crop Name *', value: newCropName, setter: setNewCropName, placeholder: 'e.g. Rice', keyboard: 'default' as const },
                 { label: 'Quantity Harvested', value: newQty, setter: setNewQty, placeholder: 'e.g. 500 kg', keyboard: 'default' as const },
-                { label: 'Profit ($) *', value: newProfit, setter: setNewProfit, placeholder: '0.00', keyboard: 'decimal-pad' as const },
+                { label: 'Profit (₹) *', value: newProfit, setter: setNewProfit, placeholder: '0.00', keyboard: 'decimal-pad' as const },
               ].map(f => (
                 <View key={f.label}>
                   <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{f.label}</Text>
